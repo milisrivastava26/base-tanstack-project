@@ -8,12 +8,13 @@ async function refreshAccessToken(refreshToken: string): Promise<string | null> 
     params.append("grant_type", "refresh_token");
     params.append("refresh_token", refreshToken);
 
-    const response = await axios.post(`http://${config.prod_server_ip}:${config.ports.auth}/oauth2/token`, params.toString(), {
+    const response = await axios.post(`http://${config.server_ip}:${config.ports.auth}/oauth2/token`, params.toString(), {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        Authorization: "Basic " + btoa(`${import.meta.env.VITE_AUTH_CLIENT_ID || "alm114hpredemo"}:secret`),
+        Authorization: "Basic " + btoa(`${import.meta.env.VITE_AUTH_CLIENT_ID || "unifmgm"}:secret`),
       },
     });
+
 
     const newToken = response.data.access_token as string;
     // persist & update global state
@@ -24,7 +25,6 @@ async function refreshAccessToken(refreshToken: string): Promise<string | null> 
     // invalid/expired refresh → full logout + redirect
     console.log("err= ", err);
     if (err.response?.status === 400) {
-      console.log("inside the 400");
       redirectToLogin();
     }
     return null;
@@ -72,5 +72,5 @@ export function attachAuthInterceptor(instance: AxiosInstance) {
 /** Map service‐name → which interceptor to attach */
 export const serviceInterceptors: Record<string, (inst: AxiosInstance) => void> = {
   auth: attachAuthInterceptor,
-  test: attachAuthInterceptor,
+  myAssesmentAdmin: attachAuthInterceptor,
 };

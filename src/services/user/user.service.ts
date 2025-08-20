@@ -1,25 +1,27 @@
 import { AUTH_KEY } from "../../types/auth";
 import { getInitialAuthState } from "../../auth/auth-store";
 import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
-import { authApiClient } from "..";
+import { myAssesmentAdminApiClient } from "..";
 
 
-export const getInitialUserDetails = (): responseType => ({
+export const getInitialUserDetails = (): User => ({
+  userName: "",
+  enabled: true,
   fullName: "",
   email: "",
-  countryCode: "",
   phone: "",
   userType: "",
   authority: [],
 });
 
-export interface responseType {
+export interface User {
+  userName: string;
+  enabled: boolean;
   fullName: string;
   email: string;
-  countryCode: string;
   phone: string;
   userType: string;
-  authority: Array<string>;
+  authority: string[];
 }
 
 interface LogoutPayload {
@@ -41,17 +43,17 @@ export function useUserDetails(token: string | null) {
   const options = {
     queryKey: ["userDetails"],
     queryFn: async () => {
-      return authApiClient.createData<responseType, { jwtToken: string | null }>("user/getUserDetails", { jwtToken: token });
+      return myAssesmentAdminApiClient.createData<User, { jwtToken: string | null }>("userManagementApis/getUserDetails", { jwtToken: token });
     },
     enabled: !!token,
     placeholderData: getInitialUserDetails,
-    onSuccess: (data: responseType) => {
+    onSuccess: (data: User) => {
       localStorage.setItem("role_email", data.email);
     },
     onError: (error: Error) => {
       console.error("Failed to load user details", error);
     },
-  } as UseQueryOptions<responseType, Error, responseType, ["userDetails"]>;
+  } as UseQueryOptions<User, Error, User, ["userDetails"]>;
 
   return useQuery(options);
 }
@@ -62,7 +64,7 @@ export const useUserLogout = () => {
     mutationKey: ["userLogout"],
     mutationFn: async ({ email }) => {
       // Only perform GET request to logout
-      await authApiClient.fetchDataById("logout", email);
+      await myAssesmentAdminApiClient.fetchDataById("logout", email);
     },
     onSuccess: (_data, { navigateFunction }) => {
       //  Cleanup only after successful logout

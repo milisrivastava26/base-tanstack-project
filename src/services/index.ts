@@ -1,4 +1,4 @@
 import { ApiClient } from "../api/ApiClient";
 
 
-export const authApiClient = new ApiClient({ service: "auth" }); // 9004
+export const myAssesmentAdminApiClient = new ApiClient({ service: "myAssesmentAdmin" }); // 8762
